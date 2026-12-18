@@ -65,7 +65,10 @@ private theorem gram_eq {j : ℕ} (g : Fin j → ℝ → ℝ) (v : Fin j → Rea
     (hg : ∀ i, Measurable (g i)) (hv : ∀ i, g i =ᵐ[darsesTime] (v i : ℝ → ℝ)) :
     darsesGramDet pointMass.{u} (fun i z => g i z.2) = (Matrix.gram ℝ v).det := by
   unfold darsesGramDet
-  apply congrArg Matrix.det
+  have hDec : Classical.decEq (Fin j) = (inferInstance : DecidableEq (Fin j)) :=
+    Subsingleton.elim _ _
+  rw [hDec]
+  apply congrArg (Matrix.det : Matrix (Fin j) (Fin j) ℝ → ℝ)
   apply Matrix.ext
   intro i k
   change (∫ z : Sample.{u} × ℝ, g i z.2 * g k z.2 ∂(pointMass.{u}.prod darsesTime)) =
@@ -94,7 +97,7 @@ private theorem gramA_eq (α β : DarsesParameter) (j : ℕ) :
   let g : Fin j → ℝ → ℝ := fun i => sourceFn α i.val
   have hlift :
       Fin.cons (liftedTarget.{u} β) (darsesGenerators (fun k => liftedX k α) j) =
-        fun i z => (Fin.cons (timeRep β) g) i z.2 := by
+        fun i z => (Fin.cons (timeRep β) g : Fin (j + 1) → ℝ → ℝ) i z.2 := by
     funext i z
     refine Fin.cases ?_ (fun k => ?_) i
     · simp only [Fin.cons_zero, liftedTarget]
@@ -119,7 +122,7 @@ private theorem norm_sq_eq (β : DarsesParameter) :
           ∂(pointMass.{u}.prod darsesTime) := by
       unfold darsesNormSq liftedTarget
       apply integral_congr_ae
-      exact Eventually.of_forall fun z => by simp only [sq_abs, pow_two]
+      exact Eventually.of_forall fun z => by rw [sq_abs, pow_two]
     _ = ∫ t, timeRep β t * timeRep β t ∂darsesTime :=
       integral_snd _ ((measurable_timeRep β).mul (measurable_timeRep β))
     _ = inner ℝ (T β : RealCarrier) (T β : RealCarrier) :=
@@ -154,7 +157,7 @@ private theorem energy_slice_eq (α β : DarsesParameter) (n : ℕ) (ω : Sample
 
 private theorem tail_le_time : darsesTail ≤ darsesTime :=
   Measure.restrict_mono_set volume
-    (show Set.Ici (1 : ℝ) ⊆ Set.Ioi 0 from fun _ ht => zero_lt_one.trans_le ht)
+    (show Set.Ici (1 : ℝ) ⊆ Set.Ioi 0 from fun _ ht => Set.mem_Ioi.mpr (zero_lt_one.trans_le (Set.mem_Ici.mp ht)))
 
 private theorem mellin_rep_ae (β : DarsesParameter) (s : ℂ) {μ : Measure ℝ}
     (hμ : μ ≤ darsesTime) :
@@ -179,14 +182,15 @@ private theorem mellin_finite (α β : DarsesParameter) (n : ℕ) (s : ℂ)
     integrable_const _, integrable_const _, integrable_const _⟩
 
 private theorem model_theta_le (n : ℕ) (α : DarsesParameter) :
-    theta (n + 1) α PUnit.unit ≤ 1 := by
-  unfold theta
+    D5.S3.Observer.Hilbert.DarsesProbabilisticNymanBeurling.theta (n + 1) α PUnit.unit ≤ 1 := by
+  unfold D5.S3.Observer.Hilbert.DarsesProbabilisticNymanBeurling.theta
   split <;> norm_num
 
 private theorem mellin_eq (α β : DarsesParameter) (n : ℕ) (s : ℂ) :
     darsesMellin pointMass.{u} (fun k => liftedX k α) (liftedTarget β) n s =
       mellin (n + 1) α β s := by
-  simp only [darsesMellin, mellin_slice_eq, pointMass, mellin, probability, integral_dirac,
+  simp only [darsesMellin, mellin_slice_eq, pointMass,
+    D5.S3.Observer.Hilbert.DarsesProbabilisticNymanBeurling.mellin, probability, integral_dirac,
     model_theta_le, ite_true, one_mul]
   exact integral_congr_ae (mellin_rep_ae β s (μ := darsesTime) le_rfl)
 
@@ -196,12 +200,7 @@ private theorem tail_error_eq (α β : DarsesParameter) (n : ℕ) (s : ℂ) :
   simp only [darsesTailError, mellin_slice_eq, energy_slice_eq, pointMass, tailError,
     probability, integral_dirac, model_theta_le, ite_true, one_mul]
   rw [integral_congr_ae (mellin_rep_ae β s tail_le_time), integral_congr_ae (energy_rep_ae β)]
-
--- Only the stage shifts. The factor indices within each product are literal.
-private theorem liminf_succ {R : Type*} [ConditionallyCompleteLattice R] (f : ℕ → R) :
-    liminf (fun n => f (n + 1)) atTop = liminf f atTop := by
-  change (Filter.map (f ∘ fun n : ℕ => n + 1) atTop).limsInf = _
-  rw [← Filter.map_map, map_add_atTop_eq_nat]
+  simp only [darsesTail, tailMeasure]
 
 private theorem weighted_liminf :
     liminf (fun n => ENNReal.ofReal (weightedProduct n)) atTop = 0 := by
@@ -216,7 +215,7 @@ private theorem weighted_liminf :
     constructor
     · exact Finset.prod_nonneg fun j hj => sub_nonneg.mpr (hgap n j hj).2
     · have hb : factors n ≤ ∏ j ∈ Finset.Icc 2 n, (1 : ℝ) :=
-        Finset.prod_le_prod (fun j hj => sub_nonneg.mpr (hgap n j hj).2)
+        Finset.prod_le_prod₀ (fun j hj => sub_nonneg.mpr (hgap n j hj).2)
           (fun j hj => sub_le_self 1 (hgap n j hj).1)
       simpa only [Finset.prod_const_one] using hb
   have htarg : Tendsto (fun n => (T (beta n) : RealCarrier)) atTop (𝓝 q) := by
@@ -288,13 +287,13 @@ private theorem solution : wishpool_target_prop.{u} := by
     exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.le⟩
   · simp only [norm_sq_eq]
     change liminf (fun n => ENNReal.ofReal (weightedProduct (n + 1))) atTop = 0
-    exact (liminf_succ (fun n => ENNReal.ofReal (weightedProduct n))).trans weighted_liminf
+    exact (liminf_nat_add (fun n => ENNReal.ofReal (weightedProduct n)) 1).trans weighted_liminf
   · intro s hs
     constructor
     · simp only [tail_error_eq]
       exact (condition3 s).comp (tendsto_add_atTop_nat 1)
     · simp only [mellin_eq]
-      rw [liminf_succ (fun n => ENNReal.ofReal ‖mellin n (alpha n) (beta n) s‖)]
+      rw [liminf_nat_add (fun n => ENNReal.ofReal ‖mellin n (alpha n) (beta n) s‖) 1]
       exact mellin_liminf_pos s hs
 
 
