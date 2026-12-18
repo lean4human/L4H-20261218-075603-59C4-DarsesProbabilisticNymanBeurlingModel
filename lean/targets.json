@@ -15,9 +15,9 @@
       "state": "preparing",
       "target_digest": "8987753441780f00e79a52e05d431667acec73378c7fff331d2c44aed2c5f8af",
       "source": {
-        "revision": "5a21fee5b7811c07fe58a09b1f7e09f5eb367eae",
+        "revision": "cb5754756b691eefeb18d9c786ec1a0a73906db0",
         "path": "README.md",
-        "sha256": "76296dfab2eb81b833648dbad1cc438c212643a56e9dc9174b295166630146ef",
+        "sha256": "2b5e5bd381e814aee098cfae7af3f2d346abbb94aba532626a92c1fb1d57ea86",
         "authors": [
           "Sébastien Darses"
         ],
