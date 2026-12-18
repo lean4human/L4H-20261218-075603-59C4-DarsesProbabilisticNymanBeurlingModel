@@ -12,18 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "8987753441780f00e79a52e05d431667acec73378c7fff331d2c44aed2c5f8af",
-      "source": {
-        "revision": "cb5754756b691eefeb18d9c786ec1a0a73906db0",
-        "path": "README.md",
-        "sha256": "2b5e5bd381e814aee098cfae7af3f2d346abbb94aba532626a92c1fb1d57ea86",
-        "authors": [
-          "Sébastien Darses"
-        ],
-        "locator": "Page 3, Section 4, final Question. Page 1 gives the model and Mellin quantities, and page 2 gives conditions (3) and (4).",
-        "prior_credit": "Sébastien Darses posed the question and attributes the Gram determinant strategy to Michel Balazard. Trureturing records a one-point construction whose Mellin nonvanishing step invokes its frozen Riemann hypothesis declaration."
-      },
       "reading": {
         "en": {
           "statement": "Does there exist a model as specified and a single sequence $(\\alpha_n,\\beta_n)_{n\\ge1}$ of positive real parameter pairs with the following properties?\n\nFor every fixed $s\\in\\mathbb C$ with $1/2<\\Re(s)<1$, the same sequence satisfies\n\n$$\\lim_{n\\to\\infty}r_{n,\\alpha_n,\\beta_n}(s)=0,\\qquad\\text{(3)}$$\n\n$$\\liminf_{n\\to\\infty}|\\mathcal T_{n,\\alpha_n,\\beta_n}(s)|>0.\\qquad\\text{(4)}$$\n\nFor all $j\\ge1$ and $\\alpha,\\beta>0$, there are real bounds $a_{j,\\alpha,\\beta}$ and $b_{j,\\alpha}$, the latter depending only on $j$ and $\\alpha$, with\n\n$$\\frac{A_{j,\\alpha,\\beta}}{A_{j-1,\\alpha,\\beta}}\\le a_{j,\\alpha,\\beta}<b_{j,\\alpha}\\le\\frac{B_{j,\\alpha}}{B_{j-1,\\alpha}}.\\qquad\\text{(6)}$$\n\nFor every such triple there is $\\varepsilon_{j,\\alpha,\\beta}\\in(0,1)$ satisfying $a_{j,\\alpha,\\beta}\\le(1-\\varepsilon_{j,\\alpha,\\beta})b_{j,\\alpha}$. Along the same sequence require\n\n$$\\liminf_{n\\to\\infty}\\|T_{\\beta_n}\\|_{\\mathcal H}^2\\prod_{j=2}^n(1-\\varepsilon_{j,\\alpha_n,\\beta_n})=0.\\qquad\\text{(7)}$$\n\nConditions (6) and (7) are required unconditionally.",
@@ -35,7 +23,43 @@
           "title": "达尔塞斯的概率型尼曼–伯林模型",
           "value": "将四项条件同时固定在同一个概率模型和同一列参数上。证明给出模型的存在性，否证排除所有合格的模型。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "The first paper stage corresponds to Lean stage zero. The empty Gram determinant is one at size zero, and A at size zero is the squared target norm. The event includes equality at one. The time measure excludes zero, and the tail includes one with no Lebesgue atom. The first weighted product is empty and equals one. Both strip edges are excluded. The extended nonnegative lower limits preserve the intended asymptotic inequalities.",
+        "correspondence": {
+          "conclusion": "The single existential proposition asks for all conditions at once. It includes the weighted-product lower limit from (7) and both conditions (3) and (4) with a universal strip argument after the choice of the sequence. Its negation rules out every joint model, sequence and auxiliary-bound choice.",
+          "correspondence": "Lean stage n represents paper stage n plus one. The counter of a Gram size is its actual number of dilation vectors, so the next size has the previous size as predecessor. The product uses the paper factor indices directly. Positive real subtypes, sample-only indicator functions, complex norms, and extended nonnegative lower limits preserve the source's quantities. Both language versions match these choices.",
+          "definitions": "The bilingual definitions reproduce the real product L², positive integrable dilation family, fractional reciprocal generators, target-first and base Gram determinants, sample maximum event, and the three event-weighted time integrals with their outer expectations. The Lean definitions use the same probability measure and the appropriate Lebesgue restrictions.",
+          "hypotheses": "The explicit model-law conjunction covers the measurable probability model, integrable positive-almost-sure dilations, real L² targets and strictly positive Gram determinants. At the common sequence the time integrals are integrable almost everywhere and the expectations are integrable for every point in the specified open strip. Both outer bounds in (6), the strict gap, epsilon range, and discounted bound hold for every positive step and parameter pair.",
+          "reviewer": "site-review-nbujzlw0RvQ0hAMSXjgt2cuMeFigqSqNoAgUt3Wizb0",
+          "scope": "The question is existential over arbitrary admissible probability spaces and parameterized families, including deterministic one-point examples. It asks for one sequence valid at every fixed strip point, with full-model Gram constraints. The frozen target has no Riemann hypothesis premise. The source requires the Gram and product arguments unconditionally. The earlier Lean construction is prior formal source evidence, and direct portable adaptation and admission remain pending.",
+          "source_statement": "Sébastien Darses, arXiv:2612.18792v1, page 3 Section 4 final Question, asks whether a model satisfies (3–4), and unconditionally (6–7). The preceding sentence fixes one sequence for all limits. Page 1 specifies the model and Mellin quantities, and page 2 supplies Lemma 3.1 and the two Mellin limits."
+        },
+        "dependencies": "The original paper is the authority for the question and mathematical definitions. The supplied Darses-Upstream.lean contains the earlier construction, positive probability and dilation laws, Gram positivity, condition6, condition7, time_integrable, condition3 and condition4, collected in conditions. Its condition4 invokes the theorem riemannHypothesis in Darses-GRH.lean. That file imports the upstream compact GRH proof and records its attribution. Target.lean imports Mathlib and states the standalone existential target. This source review concerns the supplied frozen bytes. Direct portable adapter and formal admission remain pending.",
+        "domains": "Positive real alpha and beta, positive paper indices, a probability sample space with common measurable structure and real positive-time L² targets. The complex argument ranges over the open strip with real part greater than one half and less than one. Measurable representatives encode the L² data. Both languages agree on these domains.",
+        "evidence": {
+          "audit_sha256": "1bd1ca5c3a4c739b6c1162b09e76e90256815d782906291c004f547ef49b129d",
+          "owner_pull_request": 1,
+          "proposal_sha256": "43e7042ff8decf20ae38fa469ee8ed7e50ae8f9033e1594a05a28b683f84a899"
+        },
+        "nonvacuity": "The probability witness has mass one, positive almost-sure dilations and strictly positive Gram determinants exclude degenerate families, and the explicit integrability conjunct prevents totalized undefined integrals from being mistaken for actual values. The earlier one-point source exhibits model data and component arguments. Its hypotheses and limits use a common sequence.",
+        "preparer": "site-publication-cb5754756b691eefeb18d9c786ec1a0a73906db0",
+        "reviewer": "site-review-nbujzlw0RvQ0hAMSXjgt2cuMeFigqSqNoAgUt3Wizb0",
+        "source_sha256": "2b5e5bd381e814aee098cfae7af3f2d346abbb94aba532626a92c1fb1d57ea86",
+        "target_digest": "8987753441780f00e79a52e05d431667acec73378c7fff331d2c44aed2c5f8af"
+      },
+      "source": {
+        "authors": [
+          "Sébastien Darses"
+        ],
+        "locator": "Page 3, Section 4, final Question. Page 1 gives the model and Mellin quantities, and page 2 gives conditions (3) and (4).",
+        "path": "README.md",
+        "prior_credit": "Sébastien Darses posed the question and attributes the Gram determinant strategy to Michel Balazard. Trureturing records a one-point construction whose Mellin nonvanishing step invokes its frozen Riemann hypothesis declaration.",
+        "revision": "cb5754756b691eefeb18d9c786ec1a0a73906db0",
+        "sha256": "2b5e5bd381e814aee098cfae7af3f2d346abbb94aba532626a92c1fb1d57ea86"
+      },
+      "state": "ready",
+      "target_digest": "8987753441780f00e79a52e05d431667acec73378c7fff331d2c44aed2c5f8af"
     }
   }
 }
