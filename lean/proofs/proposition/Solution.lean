@@ -68,7 +68,7 @@ private theorem gram_eq {j : ℕ} (g : Fin j → ℝ → ℝ) (v : Fin j → Rea
   have hDec : Classical.decEq (Fin j) = (inferInstance : DecidableEq (Fin j)) :=
     Subsingleton.elim _ _
   rw [hDec]
-  apply congrArg (Matrix.det : Matrix (Fin j) (Fin j) ℝ → ℝ)
+  apply congrArg (@Matrix.det (Fin j) (instDecidableEqFin j) (Fin.fintype j) ℝ Real.commRing)
   apply Matrix.ext
   intro i k
   change (∫ z : Sample.{u} × ℝ, g i z.2 * g k z.2 ∂(pointMass.{u}.prod darsesTime)) =
@@ -122,7 +122,9 @@ private theorem norm_sq_eq (β : DarsesParameter) :
           ∂(pointMass.{u}.prod darsesTime) := by
       unfold darsesNormSq liftedTarget
       apply integral_congr_ae
-      exact Eventually.of_forall fun z => by rw [sq_abs, pow_two]
+      exact Eventually.of_forall fun z => by
+        change |timeRep β z.2| ^ 2 = timeRep β z.2 * timeRep β z.2
+        exact (sq_abs _).trans (pow_two _)
     _ = ∫ t, timeRep β t * timeRep β t ∂darsesTime :=
       integral_snd _ ((measurable_timeRep β).mul (measurable_timeRep β))
     _ = inner ℝ (T β : RealCarrier) (T β : RealCarrier) :=
