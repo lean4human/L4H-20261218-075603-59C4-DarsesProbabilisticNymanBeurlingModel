@@ -64,17 +64,22 @@ private theorem integral_mul_eq_inner {f g : ℝ → ℝ} {v w : RealCarrier}
 private theorem gram_eq {j : ℕ} (g : Fin j → ℝ → ℝ) (v : Fin j → RealCarrier)
     (hg : ∀ i, Measurable (g i)) (hv : ∀ i, g i =ᵐ[darsesTime] (v i : ℝ → ℝ)) :
     darsesGramDet pointMass.{u} (fun i z => g i z.2) = (Matrix.gram ℝ v).det := by
-  unfold darsesGramDet
-  have hDec : Classical.decEq (Fin j) = (inferInstance : DecidableEq (Fin j)) :=
-    Subsingleton.elim _ _
-  rw [hDec]
-  apply congrArg (@Matrix.det (Fin j) (instDecidableEqFin j) (Fin.fintype j) ℝ Real.commRing)
-  apply Matrix.ext
-  intro i k
-  change (∫ z : Sample.{u} × ℝ, g i z.2 * g k z.2 ∂(pointMass.{u}.prod darsesTime)) =
-    (Matrix.gram ℝ v) i k
-  rw [integral_snd (fun t => g i t * g k t) ((hg i).mul (hg k)), Matrix.gram_apply]
-  exact integral_mul_eq_inner (hv i) (hv k)
+  let G : Matrix (Fin j) (Fin j) ℝ :=
+    fun i k => ∫ z : Sample.{u} × ℝ, g i z.2 * g k z.2 ∂(pointMass.{u}.prod darsesTime)
+  have hG : G = Matrix.gram ℝ v := by
+    ext i k
+    change (∫ z : Sample.{u} × ℝ, g i z.2 * g k z.2 ∂(pointMass.{u}.prod darsesTime)) =
+      (Matrix.gram ℝ v) i k
+    rw [integral_snd (fun t => g i t * g k t) ((hg i).mul (hg k)), Matrix.gram_apply]
+    exact integral_mul_eq_inner (hv i) (hv k)
+  change @Matrix.det (Fin j) (instDecidableEqFin j) (Fin.fintype j) ℝ Real.commRing G =
+    @Matrix.det (Fin j) (Classical.decEq (Fin j)) (Fin.fintype j) ℝ Real.commRing (Matrix.gram ℝ v)
+  calc
+    _ = @Matrix.det (Fin j) (instDecidableEqFin j) (Fin.fintype j) ℝ Real.commRing (Matrix.gram ℝ v) :=
+      congrArg (fun M => @Matrix.det (Fin j) (instDecidableEqFin j) (Fin.fintype j) ℝ Real.commRing M) hG
+    _ = _ :=
+      congrArg (fun eq => @Matrix.det (Fin j) eq (Fin.fintype j) ℝ Real.commRing (Matrix.gram ℝ v))
+        (Subsingleton.elim _ _)
 
 private noncomputable def sourceFn (α : DarsesParameter) (k : ℕ) (t : ℝ) : ℝ :=
   Int.fract (X k α PUnit.unit / t)
